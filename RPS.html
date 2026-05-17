@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font import */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Full viewport height */
+            margin: 0;
+            padding: 1rem; /* Padding for mobile view */
+            box-sizing: border-box;
+        }
+        /* Ensure the main container is centered and responsive */
+        .game-container {
+            max-width: 90%; /* Max width for smaller screens */
+            width: 500px; /* Max width for larger screens */
+        }
+        /* Custom button styling for better interaction */
+        .choice-button {
+            transition: transform 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+        }
+        .choice-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        .choice-button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-100 to-purple-100">
+    <div class="game-container bg-white p-6 md:p-8 rounded-xl shadow-2xl text-center border border-gray-200">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-6">Rock Paper Scissors</h1>
+
+        <div class="flex justify-around items-center mb-6 text-lg md:text-xl font-semibold">
+            <div class="text-blue-600">
+                You: <span id="player-score" class="text-2xl font-bold">0</span>
+            </div>
+            <div class="text-red-600">
+                Computer: <span id="computer-score" class="text-2xl font-bold">0</span>
+            </div>
+        </div>
+
+        <div class="flex justify-around items-center mb-8 h-24">
+            <div class="flex flex-col items-center">
+                <p class="text-gray-600 text-sm md:text-base mb-2">Your Choice:</p>
+                <div id="player-choice-display" class="text-4xl md:text-5xl font-bold text-blue-700">?</div>
+            </div>
+            <div class="flex flex-col items-center">
+                <p class="text-gray-600 text-sm md:text-base mb-2">Computer's Choice:</p>
+                <div id="computer-choice-display" class="text-4xl md:text-5xl font-bold text-red-700">?</div>
+            </div>
+        </div>
+
+        <div id="result-display" class="text-2xl md:text-3xl font-bold mb-8 text-gray-800">
+            Make your move!
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button id="rock" class="choice-button bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md text-lg md:text-xl focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75">
+                🪨 Rock
+            </button>
+            <button id="paper" class="choice-button bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md text-lg md:text-xl focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-opacity-75">
+                📄 Paper
+            </button>
+            <button id="scissors" class="choice-button bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md text-lg md:text-xl focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-opacity-75">
+                ✂️ Scissors
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Get references to DOM elements
+        const playerChoiceDisplay = document.getElementById('player-choice-display');
+        const computerChoiceDisplay = document.getElementById('computer-choice-display');
+        const resultDisplay = document.getElementById('result-display');
+        const playerScoreDisplay = document.getElementById('player-score');
+        const computerScoreDisplay = document.getElementById('computer-score');
+        const choices = ['rock', 'paper', 'scissors']; // Possible game choices
+        const choiceButtons = document.querySelectorAll('.choice-button'); // All choice buttons
+
+        let playerScore = 0;
+        let computerScore = 0;
+
+        // Add event listeners to each choice button
+        choiceButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                const playerChoice = e.target.id; // Get the ID (rock, paper, or scissors) of the clicked button
+                playRound(playerChoice); // Call playRound function with player's choice
+            });
+        });
+
+        /**
+         * Generates a random choice for the computer.
+         * @returns {string} - 'rock', 'paper', or 'scissors'.
+         */
+        function generateComputerChoice() {
+            const randomIndex = Math.floor(Math.random() * choices.length);
+            return choices[randomIndex];
+        }
+
+        /**
+         * Determines the winner of the round.
+         * @param {string} playerChoice - The player's choice.
+         * @param {string} computerChoice - The computer's choice.
+         * @returns {string} - 'win', 'lose', or 'draw'.
+         */
+        function getResult(playerChoice, computerChoice) {
+            if (playerChoice === computerChoice) {
+                return 'draw';
+            } else if (
+                (playerChoice === 'rock' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'rock') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            ) {
+                return 'win';
+            } else {
+                return 'lose';
+            }
+        }
+
+        /**
+         * Updates the score based on the round's result.
+         * @param {string} result - 'win', 'lose', or 'draw'.
+         */
+        function updateScore(result) {
+            if (result === 'win') {
+                playerScore++;
+                playerScoreDisplay.textContent = playerScore;
+            } else if (result === 'lose') {
+                computerScore++;
+                computerScoreDisplay.textContent = computerScore;
+            }
+            // No score change for a draw
+        }
+
+        /**
+         * Updates the display with the choices and result.
+         * @param {string} playerChoice - The player's choice.
+         * @param {string} computerChoice - The computer's choice.
+         * @param {string} result - 'win', 'lose', or 'draw'.
+         */
+        function updateDisplay(playerChoice, computerChoice, result) {
+            // Display player's choice with emoji
+            let playerEmoji = '';
+            if (playerChoice === 'rock') playerEmoji = '🪨';
+            else if (playerChoice === 'paper') playerEmoji = '📄';
+            else if (playerChoice === 'scissors') playerEmoji = '✂️';
+            playerChoiceDisplay.textContent = playerEmoji;
+
+            // Display computer's choice with emoji
+            let computerEmoji = '';
+            if (computerChoice === 'rock') computerEmoji = '🪨';
+            else if (computerChoice === 'paper') computerEmoji = '📄';
+            else if (computerChoice === 'scissors') computerEmoji = '✂️';
+            computerChoiceDisplay.textContent = computerEmoji;
+
+            // Update result text and color
+            if (result === 'win') {
+                resultDisplay.textContent = 'You Win! 🎉';
+                resultDisplay.className = 'text-2xl md:text-3xl font-bold mb-8 text-green-700';
+            } else if (result === 'lose') {
+                resultDisplay.textContent = 'You Lose! 😭';
+                resultDisplay.className = 'text-2xl md:text-3xl font-bold mb-8 text-red-700';
+            } else {
+                resultDisplay.textContent = 'It\'s a Draw! 🤝';
+                resultDisplay.className = 'text-2xl md:text-3xl font-bold mb-8 text-gray-700';
+            }
+        }
+
+        /**
+         * Plays a single round of Rock Paper Scissors.
+         * @param {string} playerChoice - The choice made by the player.
+         */
+        function playRound(playerChoice) {
+            const computerChoice = generateComputerChoice();
+            const result = getResult(playerChoice, computerChoice);
+
+            updateScore(result);
+            updateDisplay(playerChoice, computerChoice, result);
+        }
+    </script>
+</body>
+</html>
+
